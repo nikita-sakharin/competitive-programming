@@ -23,10 +23,10 @@ class Finalizer:
     modulus: Modulus
 
     @final
-    def __call__(self, state: int, /) -> int:
+    def __call__(self, state: int, /, modulus: Modulus) -> int:
         remainder: int = state % self.modulus
         result: int = (
-            pow(remainder, Finalizer.degree, mod=self.modulus.modulus)
+            pow(remainder, Finalizer.degree, mod=modulus.modulus)
             * self.multiplier + self.increment
         ) % self.modulus
         div, mod = divmod(result << self.modulus.bits, self.modulus.modulus)
@@ -36,24 +36,21 @@ class Finalizer:
 @final
 @dataclass(frozen=True, kw_only=True, slots=True)
 class PolynomialHash:
-    degree: ClassVar[Final[int]] = 3
-
     multiplier: int
     increment: int
     modulus: Modulus
     seed: int
-    finalizer: Callable[[int], int]
+    finalizer: Callable[[int, Modulus], int]
 
     @final
     def __call__(self, binary: bytes, /) -> int:
         state: int = self.seed
         for byte in chain(binary, (len(binary),)):
             state = (
-                pow(state, PolynomialHash.degree, mod=self.modulus.modulus)
-                * self.multiplier + byte + self.increment
+                state * self.multiplier + byte + self.increment
             ) % self.modulus
 
-        return self.finalizer(state)
+        return self.finalizer(state, self.modulus)
 
 
 @final
@@ -63,15 +60,12 @@ class TestPolynomialHash(TestCase):
     def polynomial_hash(poly_hash: PolynomialHash, binary: bytes) -> int:
         multiplier: int = poly_hash.multiplier
         increment: int = poly_hash.increment
-        modulus: int = poly_hash.modulus.modulus
+        modulus: int = poly_hash.modulus
 
         result: int = poly_hash.seed
         for byte in chain(binary, (len(binary),)):
-            result = (
-                pow(result, poly_hash.degree, mod=modulus)
-                * multiplier + byte + increment
-            ) % modulus
-        return poly_hash.finalizer(result)
+            result = (result * multiplier + byte + increment) % modulus
+        return poly_hash.finalizer(result, modulus)
 
     @final
     def test_call(self):
