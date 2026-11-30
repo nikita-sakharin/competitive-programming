@@ -94,7 +94,7 @@ class TestFinalizer(TestCase):
                     increment=1,
                     modulus=finalizer_modulus,
                 )
-                for state, result in [
+                for state in [
                     0, 1, 2, 3,
                     finalizer_modulus.modulus - 4, finalizer_modulus.modulus - 3,
                     finalizer_modulus.modulus - 2, finalizer_modulus.modulus - 1,
