@@ -11,7 +11,7 @@ from polynomial_hash import Finalizer, PolynomialHash
 
 if __name__ == "__main__":
     modulus: Modulus = Modulus(bits=256, offset=-36113)
-    finalize_modulus: Modulus = Modulus(bits=64, offset=-59)
+    finalizer_modulus: Modulus = Modulus(bits=64, offset=-59)
     with workprec(modulus.bits << 1):
         irrationals: list = [
             frac(1 / pi),
@@ -57,13 +57,13 @@ if __name__ == "__main__":
         multiplier: int = int(floor(ldexp(frac(phi), modulus.bits)))
         increment: int = int(floor(ldexp(frac(1 + sqrt(2)), modulus.bits)))
         seed: int = int(floor(ldexp(frac(1.5 + sqrt(13) / 2), modulus.bits)))
-        finalize_multiplier: int = int(floor(ldexp(frac(e), finalize_modulus.bits)))
-        finalize_increment: int = int(floor(ldexp(frac(pi), finalize_modulus.bits)))
+        finalizer_multiplier: int = int(floor(ldexp(frac(e), finalizer_modulus.bits)))
+        finalizer_increment: int = int(floor(ldexp(frac(pi), finalizer_modulus.bits)))
 
     finalizer = Finalizer(
-        multiplier=finalize_multiplier,
-        increment=finalize_increment,
-        modulus=finalize_modulus,
+        multiplier=finalizer_multiplier,
+        increment=finalizer_increment,
+        modulus=finalizer_modulus,
     )
     polynomial_hash: PolynomialHash = PolynomialHash(
         multiplier=multiplier,
