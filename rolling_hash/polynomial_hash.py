@@ -54,6 +54,62 @@ class PolynomialHash:
 
 
 @final
+class TestFinalizer(TestCase):
+    @final
+    @staticmethod
+    def finalizer(finalizer: Finalizer, state: int, / modulus: Modulus) -> int:
+        degree: int = finalizer.degree
+        multiplier: int = finalizer.multiplier
+        increment: int = finalizer.increment
+        modulus: int = finalizer.modulus
+
+        remainder: int = state % self.modulus
+        result = (
+            pow(state, degree, mod=modulus.modulus)
+            * multiplier + increment
+        ) % modulus
+        return poly_hash.finalizer(result, modulus)
+
+    @final
+    def test_call(self):
+        for modulus in [
+            Modulus(bits=64, offset=-1469), Modulus(bits=64, offset=3103),
+        ]:
+            finalizer: Finalizer = Finalizer(
+                multiplier=5,
+                increment=1,
+                modulus=Modulus(bits=32, offset=-209),
+            )
+            poly_hash: PolynomialHash = PolynomialHash(
+                multiplier=257,
+                increment=1,
+                modulus=modulus,
+                seed=1,
+                finalizer=finalizer,
+            )
+            for binary in [
+                B"", B"\x00", B"\x01", B"\xFF",
+                B"\x00\x00", B"\x00\x01", B"\x00\xFF",
+                B"\x01\x00", B"\x01\x01", B"\x01\xFF",
+                B"\xFF\x00", B"\xFF\x01", B"\xFF\xFF",
+                B"\x00\x00\x00", B"\x00\x00\x01", B"\x00\x00\xFF",
+                B"\x00\x01\x00", B"\x00\x01\x01", B"\x00\x01\xFF",
+                B"\x00\xFF\x00", B"\x00\xFF\x01", B"\x00\xFF\xFF",
+                B"\x01\x00\x00", B"\x01\x00\x01", B"\x01\x00\xFF",
+                B"\x01\x01\x00", B"\x01\x01\x01", B"\x01\x01\xFF",
+                B"\x01\xFF\x00", B"\x01\xFF\x01", B"\x01\xFF\xFF",
+                B"\xFF\x00\x00", B"\xFF\x00\x01", B"\xFF\x00\xFF",
+                B"\xFF\x01\x00", B"\xFF\x01\x01", B"\xFF\x01\xFF",
+                B"\xFF\xFF\x00", B"\xFF\xFF\x01", B"\xFF\xFF\xFF",
+                B"\x00\x00\x00\x00",
+            ]:
+                self.assertEqual(
+                    poly_hash(binary),
+                    self.polynomial_hash(poly_hash, binary)
+                )
+
+
+@final
 class TestPolynomialHash(TestCase):
     @final
     @staticmethod
