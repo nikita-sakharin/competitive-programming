@@ -26,7 +26,7 @@ class Finalizer:
     def __call__(self, state: int, /, modulus: Modulus) -> int:
         remainder: int = state % self.modulus
         result: int = (
-            pow(remainder, Finalizer.degree, mod=modulus.modulus)
+            pow(state, Finalizer.degree, mod=modulus.modulus)
             * self.multiplier + self.increment
         ) % self.modulus
         div, mod = divmod(result << self.modulus.bits, self.modulus.modulus)
