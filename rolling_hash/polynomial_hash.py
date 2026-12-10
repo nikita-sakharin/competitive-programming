@@ -21,9 +21,9 @@ __all__: list[str] = [
 class Finalizer:
     degree: ClassVar[Final[int]] = 3
 
-    multiplier: int
-    increment: int
-    modulus: Modulus
+    multiplier: Final[int]
+    increment: Final[int]
+    modulus: Final[Modulus]
 
     @final
     def __call__(self, state: int, /, modulus: Modulus) -> int:
@@ -39,11 +39,11 @@ class Finalizer:
 @final
 @dataclass(frozen=True, kw_only=True, slots=True)
 class PolynomialHash:
-    multiplier: int
-    increment: int
-    modulus: Modulus
-    seed: int
-    finalizer: Callable[[int, Modulus], int]
+    multiplier: Final[int]
+    increment: Final[int]
+    modulus: Final[Modulus]
+    seed: Final[int]
+    finalizer: Final[Callable[[int, Modulus], int]]
 
     @final
     def __call__(self, binary: bytes, /) -> int:
