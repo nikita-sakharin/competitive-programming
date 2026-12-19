@@ -120,7 +120,7 @@ class TestFinalizer(TestCase):
                     finalizer=finalizer,
                 )
                 for state in [
-                    0, 1, 2, 3,
+                    0, 1, 2, 3, 4, 5, 6, 7,
                     finalizer_modulus.modulus - 4, finalizer_modulus.modulus - 3,
                     finalizer_modulus.modulus - 2, finalizer_modulus.modulus - 1,
                     finalizer_modulus.modulus, finalizer_modulus.modulus + 1,
