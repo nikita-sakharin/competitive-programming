@@ -96,19 +96,19 @@ class TestFinalizer(TestCase):
 
     @final
     def test_call(self):
-        for modulus in [
-            Modulus(bits=64, offset=-1469),
-            Modulus(bits=64, offset=3103),
+        for finalizer_modulus in [
+            Modulus(bits=32, offset=-5),
+            Modulus(bits=32, offset=61),
         ]:
-            for finalizer_modulus in [
-                Modulus(bits=32, offset=-5),
-                Modulus(bits=32, offset=61),
+            finalizer: Finalizer = Finalizer(
+                multiplier=primitive_root(finalizer_modulus.modulus),
+                increment=1,
+                modulus=finalizer_modulus,
+            )
+            for modulus in [
+                Modulus(bits=64, offset=-1469),
+                Modulus(bits=64, offset=3103),
             ]:
-                finalizer: Finalizer = Finalizer(
-                    multiplier=primitive_root(finalizer_modulus.modulus),
-                    increment=1,
-                    modulus=finalizer_modulus,
-                )
                 poly_hash: PolynomialHash = PolynomialHash(
                     multiplier=next(filter(
                         lambda root: root >= 256,
