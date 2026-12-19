@@ -109,7 +109,7 @@ class TestFinalizer(TestCase):
                 Modulus(bits=64, offset=-1469),
                 Modulus(bits=64, offset=3103),
             ]:
-                poly_hash: PolynomialHash = PolynomialHash(
+                polynomial_hash: PolynomialHash = PolynomialHash(
                     multiplier=next(filter(
                         lambda root: root >= 256,
                         primitive_roots_sorted(finalizer_modulus.modulus),
@@ -132,8 +132,8 @@ class TestFinalizer(TestCase):
                 ]:
                     for length in range(8):
                         self.assertEqual(
-                            finalizer(state, length, poly_hash),
-                            self.finalizer(finalizer, state, length, poly_hash),
+                            finalizer(state, length, polynomial_hash),
+                            self.finalizer(finalizer, state, length, polynomial_hash),
                         )
 
 
