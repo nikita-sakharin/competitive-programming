@@ -31,15 +31,15 @@ class Finalizer:
         state: int,
         length: int,
         /,
-        poly_hash: PolynomialHash,
+        polynomial_hash: PolynomialHash,
     ) -> int:
         remainder: int = state % self.modulus
         result: int = (
-            pow(state, Finalizer.degree, mod=poly_hash.modulus.modulus)
-            * poly_hash.multiplier + length + poly_hash.increment
-        ) % poly_hash.modulus
+            pow(state, Finalizer.degree, mod=polynomial_hash.modulus.modulus)
+            * polynomial_hash.multiplier + length + polynomial_hash.increment
+        ) % polynomial_hash.modulus
         result = (
-            pow(result, Finalizer.degree, mod=poly_hash.modulus.modulus)
+            pow(result, Finalizer.degree, mod=polynomial_hash.modulus.modulus)
             * self.multiplier + self.increment
         ) % self.modulus
         div, mod = divmod(result << self.modulus.bits, self.modulus.modulus)
