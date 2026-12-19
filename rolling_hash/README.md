@@ -100,7 +100,7 @@ class Finalizer:
         return div + (mod > remainder)
 ```
 
-При финализации возведение в куб происходит в поле internal state, не в финальном поле. Это важно, так как поле internal state по безопасному простому, а finalizer поле по обычному простому числу.
+При финализации возведение в куб происходит в поле internal state, не в финальном поле. Это важно, так как поле internal state по безопасному простому, а finalizer поле по обычному простому числу. Возводить в куб два раза, до прибавления длинны и после добавления длинны.
 
 # Evaluation
 Let us consider two test sequences, where each element of a test sequence is a binary-string (`bytes` in **Python**):
