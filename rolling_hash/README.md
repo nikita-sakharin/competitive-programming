@@ -76,6 +76,7 @@ def poly_hash(binary: bytes) -> int:
 - If you have a collision for two (different) strings, you would (very likely) not have the collision for the `BASE` changed. But changing `INCREMENT` or `SEED` does not impact collisions.
 - **LCG** does not pass the **NIST Statistical Test Suite** due to its linearity.
 - The 64-bit hash must depend on every bit of the internal state; simply taking the least significant 64 bits ignores the rest. Finalization must mix all state bits into the 64-bit result.
+- Even if `SEED` is nonzero, `INCREMENT` must also be nonzero. Otherwise, the internal state can never reach zero for null-byte strings of any length.
 
 ## Finalization
 ```python
