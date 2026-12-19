@@ -1,7 +1,7 @@
 #!/usr/bin/env python
+from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
-from itertools import chain
 from typing import ClassVar, Final, final
 from unittest import TestCase, main
 
@@ -26,10 +26,20 @@ class Finalizer:
     modulus: Final[Modulus]
 
     @final
-    def __call__(self, state: int, /, modulus: Modulus) -> int:
+    def __call__(
+        self,
+        state: int,
+        length: int,
+        /,
+        poly_hash: PolynomialHash,
+    ) -> int:
         remainder: int = state % self.modulus
         result: int = (
-            pow(state, Finalizer.degree, mod=modulus.modulus)
+            pow(state, Finalizer.degree, mod=poly_hash.modulus.modulus)
+            * poly_hash.multiplier + length + poly_hash.increment
+        ) % poly_hash.modulus
+        result = (
+            pow(result, Finalizer.degree, mod=poly_hash.modulus.modulus)
             * self.multiplier + self.increment
         ) % self.modulus
         div, mod = divmod(result << self.modulus.bits, self.modulus.modulus)
@@ -43,17 +53,17 @@ class PolynomialHash:
     increment: Final[int]
     modulus: Final[Modulus]
     seed: Final[int]
-    finalizer: Final[Callable[[int, Modulus], int]]
+    finalizer: Final[Callable[[int, int, PolynomialHash], int]]
 
     @final
     def __call__(self, binary: bytes, /) -> int:
         state: int = self.seed
-        for byte in chain(binary, (len(binary),)):
+        for byte in binary:
             state = (
                 state * self.multiplier + byte + self.increment
             ) % self.modulus
 
-        return self.finalizer(state, self.modulus)
+        return self.finalizer(state, len(binary), self)
 
 
 @final
@@ -63,8 +73,9 @@ class TestFinalizer(TestCase):
     def finalizer(
         finalizer: Finalizer,
         state: int,
+        length: int,
         /,
-        state_modulus: Modulus,
+        poly_hash: PolynomialHash,
     ) -> int:
         degree: int = finalizer.degree
         multiplier: int = finalizer.multiplier
@@ -73,7 +84,11 @@ class TestFinalizer(TestCase):
 
         remainder: int = state % modulus
         result: int = (
-            pow(state, degree, mod=state_modulus.modulus)
+            pow(state, degree, mod=poly_hash.modulus.modulus)
+            * poly_hash.multiplier + length + poly_hash.increment
+        ) % poly_hash.modulus
+        result = (
+            pow(result, degree, mod=poly_hash.modulus.modulus)
             * multiplier + increment
         ) % modulus
         div, mod = divmod(result << modulus.bits, modulus.modulus)
@@ -94,6 +109,16 @@ class TestFinalizer(TestCase):
                     increment=1,
                     modulus=finalizer_modulus,
                 )
+                poly_hash: PolynomialHash = PolynomialHash(
+                    multiplier=next(filter(
+                        lambda root: root >= 256,
+                        primitive_roots_sorted(finalizer_modulus.modulus),
+                    )),
+                    increment=1,
+                    modulus=modulus,
+                    seed=1,
+                    finalizer=finalizer,
+                )
                 for state in [
                     0, 1, 2, 3,
                     finalizer_modulus.modulus - 4, finalizer_modulus.modulus - 3,
@@ -105,10 +130,11 @@ class TestFinalizer(TestCase):
                     modulus.modulus, modulus.modulus + 1,
                     modulus.modulus + 2, modulus.modulus + 3,
                 ]:
-                    self.assertEqual(
-                        finalizer(state, modulus),
-                        self.finalizer(finalizer, state, modulus),
-                    )
+                    for length in range(8):
+                        self.assertEqual(
+                            finalizer(state, length, poly_hash),
+                            self.finalizer(finalizer, state, length, poly_hash),
+                        )
 
 
 @final
@@ -121,9 +147,9 @@ class TestPolynomialHash(TestCase):
         modulus: int = poly_hash.modulus
 
         result: int = poly_hash.seed
-        for byte in chain(binary, (len(binary),)):
+        for byte in binary:
             result = (result * multiplier + byte + increment) % modulus
-        return poly_hash.finalizer(result, modulus)
+        return poly_hash.finalizer(result, len(binary), poly_hash)
 
     @final
     def test_call(self):
