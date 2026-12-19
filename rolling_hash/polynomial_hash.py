@@ -75,7 +75,7 @@ class TestFinalizer(TestCase):
         state: int,
         length: int,
         /,
-        poly_hash: PolynomialHash,
+        polynomial_hash: PolynomialHash,
     ) -> int:
         degree: int = finalizer.degree
         multiplier: int = finalizer.multiplier
@@ -84,11 +84,11 @@ class TestFinalizer(TestCase):
 
         remainder: int = state % modulus
         result: int = (
-            pow(state, degree, mod=poly_hash.modulus.modulus)
-            * poly_hash.multiplier + length + poly_hash.increment
-        ) % poly_hash.modulus
+            pow(state, degree, mod=polynomial_hash.modulus.modulus)
+            * polynomial_hash.multiplier + length + polynomial_hash.increment
+        ) % polynomial_hash.modulus
         result = (
-            pow(result, degree, mod=poly_hash.modulus.modulus)
+            pow(result, degree, mod=polynomial_hash.modulus.modulus)
             * multiplier + increment
         ) % modulus
         div, mod = divmod(result << modulus.bits, modulus.modulus)
