@@ -28,10 +28,12 @@ class Finalizer:
     @final
     def __call__(self, state: int, /, modulus: Modulus) -> int:
         remainder: int = state % self.modulus
-        result: int = (
+        result: int = pow(
             pow(state, Finalizer.degree, mod=modulus.modulus)
-            * self.multiplier + self.increment
-        ) % self.modulus
+            * self.multiplier + self.increment,
+            Finalizer.degree,
+            mod=self.modulus.modulus,
+        )
         div, mod = divmod(result << self.modulus.bits, self.modulus.modulus)
         return div + (mod > remainder)
 
@@ -81,21 +83,21 @@ class TestFinalizer(TestCase):
 
     @final
     def test_call(self):
-        for modulus in [
-            Modulus(bits=64, offset=-1469),
-            Modulus(bits=64, offset=3103),
+        for finalizer_modulus in [
+            Modulus(bits=32, offset=-5),
+            Modulus(bits=32, offset=61),
         ]:
-            for finalizer_modulus in [
-                Modulus(bits=32, offset=-5),
-                Modulus(bits=32, offset=61),
+            finalizer: Finalizer = Finalizer(
+                multiplier=primitive_root(finalizer_modulus.modulus),
+                increment=1,
+                modulus=finalizer_modulus,
+            )
+            for modulus in [
+                Modulus(bits=64, offset=-1469),
+                Modulus(bits=64, offset=3103),
             ]:
-                finalizer: Finalizer = Finalizer(
-                    multiplier=primitive_root(finalizer_modulus.modulus),
-                    increment=1,
-                    modulus=finalizer_modulus,
-                )
                 for state in [
-                    0, 1, 2, 3,
+                    0, 1, 2, 3, 4, 5, 6, 7,
                     finalizer_modulus.modulus - 4, finalizer_modulus.modulus - 3,
                     finalizer_modulus.modulus - 2, finalizer_modulus.modulus - 1,
                     finalizer_modulus.modulus, finalizer_modulus.modulus + 1,
