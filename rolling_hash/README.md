@@ -58,8 +58,8 @@ def poly_hash(binary: bytes) -> int:
 **Problem**:
 
 For short inputs with small byte values, the state may remain below `MODULUS`, making modular reduction ineffective and leaving high-order bits unused. In particular, the empty input always hashes to `1`, regardless of `BASE`:
-- `poly_hash(b'') == 1`
-- `poly_hash(b'\0') == BASE + 2`
+- `poly_hash(b"") == 1`
+- `poly_hash(b"\0") == BASE + 2`
 
 ## Linear Congruential Generator
 3) **LCG**-style - `0` is replaced with `SEED` and `1` is replaced with `INCREMENT`:
