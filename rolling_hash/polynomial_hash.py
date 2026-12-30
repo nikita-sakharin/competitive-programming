@@ -74,10 +74,12 @@ class TestFinalizer(TestCase):
         modulus: int = finalizer.modulus
 
         remainder: int = state % modulus
-        result: int = (
+        result: int = pow(
             pow(state, degree, mod=state_modulus.modulus)
-            * multiplier + increment
-        ) % modulus
+            * multiplier + increment,
+            degree,
+            mod=modulus.modulus,
+        )
         div, mod = divmod(result << modulus.bits, modulus.modulus)
         return div + (mod > remainder)
 
