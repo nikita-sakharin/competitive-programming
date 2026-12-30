@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 from mpmath import (
-    e, euler, fabs, floor, frac, ldexp, ln, log, phi, pi, power, sqrt,
+    cbrt, e, euler, fabs, floor, frac, ldexp, ln, log, phi, pi, power, sqrt,
     workprec,
 )
 from sympy import is_primitive_root
@@ -20,6 +20,7 @@ if __name__ == "__main__":
             frac(1 / sqrt(pi)),
             frac(2 / pi),
             frac(2 / sqrt(pi)),
+            frac(cbrt(2)),
             frac(e),
             frac(euler),
             frac(ln(2)),
